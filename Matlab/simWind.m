@@ -1,6 +1,6 @@
 function [] = simWind(FWT, K, type)
 % SIMWIND Returns the time response plot of the given FWT in closed-loop
-% with a synthesised cotroller K and a step or white noise disturbance on 
+% with a synthesized controller K and a step or white noise disturbance on 
 % the wind channel.
 %
 % Input arguments
@@ -16,7 +16,7 @@ end
 
 G = FWT(:,1:2);
 
-% Contstruct CL for simulation
+% Construct CL for simulation
 G_sim    = G;
 G_sim.u  = 'u';
 G_sim.y  = 'y_plant';
