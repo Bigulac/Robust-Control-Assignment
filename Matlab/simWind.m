@@ -37,8 +37,31 @@ P_sim.OutputName = [G.OutputName; G.InputName];
 
 switch type
     case 'step'
+        figure;
         step(P_sim)
+        grid on
         title('Disturbance rejection: Step response')
+
+        [y,t] = step(P_sim);
+
+        % Absolute band of +-0.01 rad/s on the generator speed (output 1)
+        tol = 0.01;
+        y_w  = y(:,1,1);                    % omega_r response to wind step
+        k    = find(abs(y_w) > tol, 1, 'last');
+        if isempty(k)
+            ts = 0;
+        elseif k == numel(t)
+            ts = Inf;                       % never settles within t_end
+        else
+            ts = t(k+1);
+        end
+
+        fprintf('\n--- Disturbance step response ---\n');
+        fprintf('Settling time (+/-%.2f rad/s): %.1f s\n', tol, ts);
+        fprintf('Peak deviation, |omega_r| : %.4f rad/s\n', max(abs(y_w)));
+        fprintf('Peak tower deflection, |z|: %.4f m\n', max(abs(y(:,2,1))));
+        fprintf('Peak pitch, |beta|: %.4f rad\n', max(abs(y(:,3,1))));
+
     case 'wn'
         dt      = 0.05;
         t_end   = 500;  % seconds
