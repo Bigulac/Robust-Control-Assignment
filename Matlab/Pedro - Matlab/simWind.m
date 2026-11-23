@@ -46,7 +46,9 @@ switch type
 
         % Absolute band of +-0.01 rad/s on the generator speed (output 1)
         band = 0.01;
-        y_w  = y(:,1,1);                    % omega_r response to wind step
+        y_w  = y(:,1,1);  
+        y_z = y(:,2,1);
+        u_beta = y(:,3,1);
         k    = find(abs(y_w) > band, 1, 'last');
         if isempty(k)
             ts = 0;
@@ -56,11 +58,25 @@ switch type
             ts = t(k+1);
         end
 
+        ss_values = dcgain(P_sim);
+        ss_w = ss_values(1,1,:);
+        ss_z = ss_values(2,1,:);
+        ss_beta = ss_values(3,1,:);
+        overshoot_w = abs((max(abs(y_w)) - ss_w))*100;
+        overshoot_z = abs((max(abs(y_z)) - ss_z))*100;
+        overshoot_beta = abs((max(abs(u_beta)) - ss_beta))*100;
+
         fprintf('\n--- Disturbance step response ---\n');
         fprintf('Settling time (+/-%.2f rad/s): %.1f s\n', band, ts);
+        fprintf('Overshoot, beta: %.4f%%\n', overshoot_beta);
+        fprintf('Steady-state, omega_r: %.4f rad/s\n', ss_w);
+        fprintf('Steady-state, z: %.4f m\n', ss_z);
+        fprintf('Steady-state, beta: %.4f rad\n', ss_beta);
+        % fprintf('Overshoot, omega_r: %.4f%%\n', overshoot_w);
+        % fprintf('Overshoot, z: %.4f%%\n', overshoot_z);
         fprintf('Peak deviation, |omega_r| : %.4f rad/s\n', max(abs(y_w)));
-        fprintf('Peak tower deflection, |z|: %.4f m\n', max(abs(y(:,2,1))));
-        fprintf('Peak pitch, |beta|: %.4f rad\n', max(abs(y(:,3,1))));
+        fprintf('Peak tower deflection, |z|: %.4f m\n', max(abs(y_z)));
+        fprintf('Peak pitch, |beta|: %.4f rad\n', max(abs(u_beta)));
 
     case 'wn'
         dt      = 0.05;

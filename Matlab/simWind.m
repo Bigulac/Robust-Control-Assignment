@@ -46,21 +46,55 @@ switch type
 
         % Absolute band of +-0.01 rad/s on the generator speed (output 1)
         tol = 0.01;
-        y_w  = y(:,1,1);                    % omega_r response to wind step
-        k    = find(abs(y_w) > tol, 1, 'last');
+        y_w = y(:,1,1);
+        y_z = y(:,2,1);    
+
+        % Built-in stepinfo for all channels
+        S_w = stepinfo(y_w, t);
+        S_z = stepinfo(y_z, t);
+        S_beta = stepinfo(u_beta, t);
+        S_tau = stepinfo(u_tau, t);
+
+        % Absolute band of +-0.01 rad/s on the generator speed
+        tol = 0.01;
+        k = find(abs(y_w) > tol, 1, 'last');
         if isempty(k)
             ts = 0;
         elseif k == numel(t)
-            ts = Inf;                       % never settles within t_end
+            ts = Inf;
         else
             ts = t(k+1);
         end
 
-        fprintf('\n--- Disturbance step response ---\n');
-        fprintf('Settling time (+/-%.2f rad/s): %.1f s\n', tol, ts);
-        fprintf('Peak deviation, |omega_r| : %.4f rad/s\n', max(abs(y_w)));
-        fprintf('Peak tower deflection, |z|: %.4f m\n', max(abs(y(:,2,1))));
-        fprintf('Peak pitch, |beta|: %.4f rad\n', max(abs(y(:,3,1))));
+        % 3. Actuator rates
+        beta_rate = max(abs(gradient(u_beta, t)));
+        tau_rate  = max(abs(gradient(u_tau, t)));
+
+        % Print summary
+        fprintf('\n================ Disturbance Step Response ================\n');
+        fprintf('--- Rotor/Generator Speed (omega_r) ---\n');
+        fprintf('  Peak deviation, |omega_r|: %.4f rad/s (at t = %.2f s)\n', S_w.Peak, S_w.PeakTime);
+        fprintf('  Overshoot: %.2f %%\n', S_w.Overshoot);
+        fprintf('  Undershoot: %.2f %%\n', S_w.Undershoot);
+        fprintf('  Settling time (+/-%.2f rad/s): %.2f s\n', tol, ts);
+        fprintf('  Steady-state offset: %.4e rad/s\n', y_w(end));
+
+        fprintf('--- Tower Deflection (z) ---\n');
+        fprintf('  Peak deflection, |z|: %.4f m (at t = %.2f s)\n', S_z.Peak, S_z.PeakTime);
+        fprintf('  Overshoot: %.2f %%\n', S_z.Overshoot);
+        fprintf('  Undershoot: %.2f %%\n', S_z.Undershoot);
+        fprintf('  Rise time: %.2f s\n', S_z.RiseTime);
+        fprintf('  Settling time (2%%): %.2f s\n', S_z.SettlingTime);
+        fprintf('  Steady-state deflection: %.4f m\n', y_z(end));
+
+        fprintf('--- Actuators (Pitch & Torque) ---\n');
+        fprintf('  Peak pitch, |beta|: %.4f rad (%.2f deg)\n', S_beta.Peak, rad2deg(S_beta.Peak));
+        fprintf('  Pitch overshoot: %.2f %%\n', S_beta.Overshoot);
+        fprintf('  Max pitch rate, |d_beta/dt|: %.4f rad/s (%.2f deg/s)\n', beta_rate, rad2deg(beta_rate));
+        fprintf('  Peak 2nd input, |u2|: %.4f\n', S_tau.Peak);
+        fprintf('  2nd input overshoot: %.2f %%\n', S_tau.Overshoot);
+        fprintf('  Max 2nd input rate, |du2/dt|: %.4f /s\n', tau_rate);
+        fprintf('===========================================================\n')
 
     case 'wn'
         dt      = 0.05;

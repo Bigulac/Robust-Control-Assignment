@@ -60,7 +60,7 @@ K_lp = tau/(s+tau);
 
 % Notch filter: To suppress the effect of high frequent dynamics
 w = Wcg;        % Used the frequency for which the phase flips (approximation)  
-beta_1 = 0.05;      
+beta_1 = 0.01;      
 beta_2 = 0.2;     
 K_notch = (s^2 + 2*beta_1*w*s + w^2) / (s^2 + 2*beta_2*w*s + w^2);
 
