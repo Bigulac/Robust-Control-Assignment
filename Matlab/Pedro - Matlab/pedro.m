@@ -26,13 +26,29 @@ step(G_siso);
 grid on;
 title('Open-Loop Step Response: Blade Pitch Angle to Rotor Speed')
 
-poles = pole(G_siso);
-zeros = zero(G_siso);
+p = pole(G_siso);
+z = zero(G_siso);
+rhp_zeros = z(real(z) > 0);
+
 disp('--- Open-loop poles ---');
-disp(poles);
+disp(p);
 disp('--- Open-loop zeros ---');
-disp(zeros)
-disp(abs(zeros))
+disp(z)
+
+if ~isempty(rhp_zeros)
+    [z0_mag, idx] = min(abs(rhp_zeros));
+    wB_bound = z0_mag / 2;
+    z0 = rhp_zeros(idx);
+    zeta_z = -real(z0) / z0_mag; 
+    wd_z = abs(imag(z0)); 
+
+    fprintf('--- RHP Zero Analysis ---\n');
+    fprintf('RHP zero location: %.4f +/- %.4fi rad/s\n', real(z0), abs(imag(z0)));
+    fprintf('Natural frequency (wn): %.4f rad/s\n', z0_mag);
+    fprintf('Damped frequency (wd): %.4f rad/s\n', wd_z);
+    fprintf('Damping ratio (zeta): %.4f\n', zeta_z);
+    fprintf('Max recommended bandwidth (wc < |z0|/2): %.4f rad/s\n\n', wB_bound);
+end
 
 [Gm, Pm, Wcg, Wcp] = margin(G_siso);
 disp('--- Margins ---');
@@ -47,31 +63,21 @@ disp(info)
 %% Closed-Loop
 s = tf('s');
 
-z_abs = 0.2;
-wB_bound = z_abs/2;
-
 % I-action: To eliminate steady-state error and increase loop gain
-Ki = 0.2;
+Ki = 0.35;
 K_int = Ki/s;
 
-% Low pass filter: To suppress the effect of high frequent dynamics
-tau = 0.1;
-K_lp = tau/(s+tau);
+L0 = G_siso*(K_int);
+[~,~,Wcg0,~] = margin(L0);
 
 % Notch filter: To suppress the effect of high frequent dynamics
-w = Wcg;        % Used the frequency for which the phase flips (approximation)  
+w = Wcg0;        % Used the cross-over frequency  
 beta_1 = 0.01;      
 beta_2 = 0.2;     
 K_notch = (s^2 + 2*beta_1*w*s + w^2) / (s^2 + 2*beta_2*w*s + w^2);
 
-% Lag compensator
-tau_1 = 0.3;
-tau_2 = 0.1;
-K_lag = (tau_2/tau_1)*(s + tau_1)/(s + tau_2);
-
 K_siso = K_int*K_notch;
-
-L = G_siso * K_siso;
+L = G_siso * K_siso;                
 S = feedback(1, L);                 % Sensitivity function
 T = feedback(L, 1);                 % Complementary sensitivity function
 KS = feedback(K_siso, G_siso);      % Control effort (reference -> pitch angle beta)
@@ -89,7 +95,7 @@ bodeplot(L, 'b-', S, 'y--', T, 'r--');
 grid on;
 
 figure('Name', 'Nyquist Plot');
-nyquist(T);
+nyquist(L);
 grid on;
 
 cl_poles = pole(T);
@@ -141,3 +147,16 @@ else
 end
 
 simWind(FWT, K_siso, 'step');
+
+%% Exercise 4
+Gd_ol = minreal(FWT(1,3));
+
+Gd_cl = minreal(Gd_ol * S);
+
+figure('Name', 'Wind Disturbance Rejection (Open-Loop vs. Closed-Loop)');
+bodemag(Gd_cl, 'b-', Gd_ol, 'r--');
+grid on;
+legend('Closed-Loop', 'Open-Loop', 'Location', 'best');
+title('Wind Disturbance Transfer Function: V \rightarrow \omega_r');
+
+disp(Wcg0)

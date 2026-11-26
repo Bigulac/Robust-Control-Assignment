@@ -72,8 +72,6 @@ switch type
         fprintf('Steady-state, omega_r: %.4f rad/s\n', ss_w);
         fprintf('Steady-state, z: %.4f m\n', ss_z);
         fprintf('Steady-state, beta: %.4f rad\n', ss_beta);
-        % fprintf('Overshoot, omega_r: %.4f%%\n', overshoot_w);
-        % fprintf('Overshoot, z: %.4f%%\n', overshoot_z);
         fprintf('Peak deviation, |omega_r| : %.4f rad/s\n', max(abs(y_w)));
         fprintf('Peak tower deflection, |z|: %.4f m\n', max(abs(y_z)));
         fprintf('Peak pitch, |beta|: %.4f rad\n', max(abs(u_beta)));
