@@ -62,9 +62,9 @@ switch type
         ss_w = ss_values(1,1,:);
         ss_z = ss_values(2,1,:);
         ss_beta = ss_values(3,1,:);
-        overshoot_w = abs((max(abs(y_w)) - ss_w))*100;
-        overshoot_z = abs((max(abs(y_z)) - ss_z))*100;
-        overshoot_beta = abs((max(abs(u_beta)) - ss_beta))*100;
+        overshoot_w = abs((max(abs(y_w)) - ss_w))*100/ss_w;
+        overshoot_z = abs((max(abs(y_z)) - ss_z))*100/ss_z;
+        overshoot_beta = abs((max(abs(u_beta)) - ss_beta))*100/ss_beta;
 
         fprintf('\n--- Disturbance step response ---\n');
         fprintf('Settling time (+/-%.2f rad/s): %.1f s\n', band, ts);

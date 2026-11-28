@@ -64,7 +64,7 @@ disp(info)
 s = tf('s');
 
 % I-action: To eliminate steady-state error and increase loop gain
-Ki = 0.35;
+Ki = 0.4;
 K_int = Ki/s;
 
 L0 = G_siso*(K_int);
