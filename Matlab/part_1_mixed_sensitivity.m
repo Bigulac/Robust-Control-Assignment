@@ -1,4 +1,4 @@
-close all
+%close all
 clc
 clear
 
@@ -114,3 +114,4 @@ fprintf('States in Wu: %d\n', order(Wu));
 fprintf('States in P: %d\n', order(P));
 fprintf('States in K: %d\n', order(K_inf));
 
+K_inf = tf(K_inf)
