@@ -37,7 +37,7 @@ P_sim.OutputName = [G.OutputName; G.InputName];
 
 switch type
     case 'step'
-        figure;
+        figure('Name','Simulation of wind disturbance')
         step(P_sim)
         grid on
         title('Disturbance rejection: Step response')

@@ -1,4 +1,4 @@
-% close all
+close all
 clear
 clc
 
@@ -21,41 +21,32 @@ Wp=[(s/M+wB1)/(s+wB1*A) 0; 0 0.1];
 % Control weight
 Wu=[0.01, 0; 0 ,(6e-3 * s^2 + 7e-4 *s + 5e-5)/(s^2 + 14e-4 *s + 1e-6)]; 
 
+%% H_inf optimal controller from previous part
+
+systemnames ='G_ss Wp Wu'; % Systems inside generalized plant
+inputvar ='[w(2); u(2)]'; % Input generalized plant
+input_to_G_ss= '[u]';
+input_to_Wu= '[u]';
+input_to_Wp= '[w+G_ss]';
+outputvar= '[Wp; Wu; G_ss+w]'; % Output generalized plant
+sysoutname='P';
+sysic;
+[K_inf,CL_inf,GAMMA_INF,~] = hinfsyn(P,2,2); % H_inf design
+
+% Extract minimal realization
+K_inf = minreal(K_inf);
+dcgain(K_inf)
+bode(K_inf)
+
 %% Fixed Structure MIMO controller
-% Kp1 = realp ('Kp1' ,1); 
-% 
-% 
-% Ki1 = realp ('Ki1' ,1);
-% Kd1 = realp ('Kd1' ,1); 
-% Tf1 = realp ('Tf1' ,1);
-% Kp2 = realp ('Kp2' ,1);
-% Kp3 = realp ('Kp3' ,1);
-% Kp4 = realp ('Kp4' ,1); 
-% Ki4 = realp ('Ki4' ,1); 
-% k2 = realp ('k2' ,1); 
-% k22 = realp ('k22' ,1); 
-% k1 = realp ('k1' ,1);
-% 
-% % Define controller structure
-% C_struct1 = Kp1;
-% C_struct2 = (k1 + Kp2 * s)/(s^3 + k2 * s^2 + k22 * s);
-% C_struct3 = Kp3/s;
-% C_struct4 = Kp4;
 
+nz = 2;   % numerator degree 
+np = 3;   % denominator degree 
 
-
-nz = 2;   % numerator degree (number of zeros)
-np = 3;   % denominator degree (number of poles)
-
-% Tunable transfer functions (numerator: 8 free coefficients,
-% denominator: monic, 8 free coefficients)
 C_struct1 = ltiblock.tf('C11', nz, np);
-C_struct2 = ltiblock.tf('C12', nz, np);
+C_struct2 = tf(realp ('C12' ,1));
 C_struct3 = ltiblock.tf('C21', nz, np);
-C_struct4 = ltiblock.tf('C22', nz, np);
-
-
-
+C_struct4 = tf(realp ('C22' ,1));
 
 K_struct = [ C_struct1 C_struct2 ; C_struct3 C_struct4 ];
 
@@ -84,20 +75,7 @@ opt = hinfstructOptions ('Display','final','RandomStart',20) ;
 
 [N_mimo_struct, GAMMA, ~] = hinfstruct ( P_con_hinf , opt ) ;
 
-% Extract controller gains
-% Kp1 = N_mimo_struct . Blocks . Kp1 . Value ;
-% Ki1 = N_mimo_struct . Blocks . Ki1 . Value ;
-% Kd1 = N_mimo_struct . Blocks . Kd1 . Value ;
-% Tf1 = N_mimo_struct . Blocks . Tf1 . Value ;
-% 
-% Kp2 = N_mimo_struct . Blocks . Kp2 . Value ;
-% Kp3 = N_mimo_struct . Blocks . Kp3 . Value ;
-% Kp4 = N_mimo_struct . Blocks . Kp4 . Value ; Ki4 = N_mimo_struct . Blocks . Ki4 . Value ;
-% 
-% K_mimo_struct = [ Kp1 + Ki1 / s + ( Kd1 * s ) /( Tf1 * s +1) Kp2 ; ...
-%     Kp3 Kp4 + Ki4 / s ];
-% 
-
+% Extracting controller values
 K_mimo_struct = [getBlockValue(N_mimo_struct,'C11') getBlockValue(N_mimo_struct,'C12'); ...
     getBlockValue(N_mimo_struct,'C21') getBlockValue(N_mimo_struct,'C22')];
 
@@ -106,12 +84,7 @@ K_mimo_struct = [getBlockValue(N_mimo_struct,'C11') getBlockValue(N_mimo_struct,
 
 simWind(FWT, K_mimo_struct, 'step')
 
-
-
-
-
-
-
+%% Comparison with H_inf controller
 
 
 

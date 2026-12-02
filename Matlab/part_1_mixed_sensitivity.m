@@ -1,11 +1,11 @@
-%close all
+close all
 clc
 clear
 
 %% Multi variable Mixed-Sensitivity
 
 s = tf('s');
-w_freq = logspace(-3,4,2000);
+w_freq = logspace(-3,2,2000);
 
 data = load("Assignment_Data_SC42145_2026.mat");
 FWT = data.FWT;
@@ -64,7 +64,7 @@ input_to_Wp= '[w+G_ss]';
 outputvar= '[Wp; Wu; G_ss+w]'; % Output generalized plant
 sysoutname='P';
 sysic;
-[K_inf,CL_inf,GAMMA,INFO] = hinfsyn(P,2,2); % Hinf design
+[K_inf,CL_inf,GAMMA,INFO] = hinfsyn(P,2,2); % H_inf design
 
 % Extract minimal realization
 K_inf = minreal(K_inf);
@@ -80,31 +80,25 @@ fprintf('States: generalized plant = %d, controller = %d\n', order(P), order(K_i
 figure('Name','Zero-pole map of Generalized plant')
 pzplot(CL_inf)
 
-L = minreal(G_ss*K_inf);
+L = minreal((G_ss*K_inf));
+
+L11 = minreal(tf(L(1,1)));
+L12 = minreal(tf(L(1,2)));
+L21 = minreal(tf(L(2,1)));
+L22 = minreal(tf(L(2,2)));
+
+det_L = minreal((1 - L11)*(1 - L22) - L12*L21);
+
 n_rhp = sum(real(pole(L)) > 1e-9); % open-loop RHP poles
-L_freq = freqresp(L, w_freq);
-d = zeros(size(w_freq));
-for k = 1:numel(w_freq)
-    d(k) = det(eye(2) - L_freq(:,:,k));
-end
+
+
 figure('Name','Generalized Nyquist plot')
-plot(real(d), imag(d), 'b', real(d), -imag(d), 'b--'); hold on
-plot(0, 0, 'r+', 'MarkerSize', 10); grid on
-xlabel('Re det(I-L)'); ylabel('Im det(I-L)')
+np = nyquistplot(det_L, w_freq);
 title(sprintf('Encirclements of origin must equal open-loop RHP poles (= %d)', n_rhp))
-
-%% Weight check: S, KS vs. inverse weights
-S  = feedback(eye(2), L, +1);          % (I - GK)^-1
-KS = feedback(K_inf, G_ss, +1);           % K (I - GK)^-1
-figure('Name','Sensitivity vs 1/Wp'); sigma(S, inv(Wp)); grid on
-legend('S','1/W_p')
-figure('Name','Control sensitivity vs 1/Wu'); sigma(KS, inv(Wu)); grid on
-legend('KS','1/W_u')
-
+np.ShowNegativeFrequencies='off';
 
 %% Simulations and performance analysis
 
-figure('Name','Simulation of wind disturbance')
 simWind(FWT, K_inf, 'step')
 
 fprintf('States in G_ss: %d\n', order(G_ss));
@@ -114,4 +108,3 @@ fprintf('States in Wu: %d\n', order(Wu));
 fprintf('States in P: %d\n', order(P));
 fprintf('States in K: %d\n', order(K_inf));
 
-K_inf = tf(K_inf)
