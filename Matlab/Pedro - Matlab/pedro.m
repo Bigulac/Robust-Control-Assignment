@@ -64,19 +64,24 @@ disp(info)
 s = tf('s');
 
 % I-action: To eliminate steady-state error and increase loop gain
-Ki = 0.4;
+Ki = 0.5;
 K_int = Ki/s;
 
 L0 = G_siso*(K_int);
 [~,~,Wcg0,~] = margin(L0);
 
 % Notch filter: To suppress the effect of high frequent dynamics
-w = Wcg0;        % Used the cross-over frequency  
-beta_1 = 0.01;      
+wc = Wcg0;        % Used the cross-over frequency (close to 0.2 rad/s) 
+beta_1 = 0.02;      
 beta_2 = 0.2;     
-K_notch = (s^2 + 2*beta_1*w*s + w^2) / (s^2 + 2*beta_2*w*s + w^2);
+K_notch = (s^2 + 2*beta_1*wc*s + wc^2) / (s^2 + 2*beta_2*wc*s + wc^2);
 
-K_siso = K_int*K_notch;
+% Lag compensator: maximize phase margin, reduce overshoot and improve settling time
+wz = 1*wc;
+wp = 0.7*wc;
+K_lag = ((1/wz)*s + 1) / ((1/wp)*s + 1);
+
+K_siso = K_int*K_notch*K_lag;
 L = G_siso * K_siso;                
 S = feedback(1, L);                 % Sensitivity function
 T = feedback(L, 1);                 % Complementary sensitivity function
@@ -158,5 +163,3 @@ bodemag(Gd_cl, 'b-', Gd_ol, 'r--');
 grid on;
 legend('Closed-Loop', 'Open-Loop', 'Location', 'best');
 title('Wind Disturbance Transfer Function: V \rightarrow \omega_r');
-
-disp(Wcg0)
