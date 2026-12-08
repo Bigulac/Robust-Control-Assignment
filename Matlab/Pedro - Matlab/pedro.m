@@ -1,4 +1,4 @@
-clear; clc; close all;
+ clear; clc; close all;
 
 %% Load Wind Turbine Model
 data = load("Assignment_Data_SC42145_2026.mat");
@@ -238,10 +238,6 @@ bode(L, 'b-', S, 'm--', T, 'r--');
 legend('L','S','T');
 grid on;
 
-% Nyquist stability plot.
-figure('Name', 'Nyquist Plot');
-nyquist(L);
-grid on;
 
 %% Exercise 4: Wind Disturbance Rejection
 % Open-loop transfer function from wind disturbance to rotor speed.
