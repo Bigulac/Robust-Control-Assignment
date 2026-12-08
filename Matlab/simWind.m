@@ -74,11 +74,11 @@ switch type
         fprintf('Steady-state, omega_r: %.4f rad/s\n', ss_w);
         fprintf('Steady-state, z: %.4f m\n', ss_z);
         fprintf('Steady-state, beta: %.4f rad\n', ss_beta);
-        fprintf('Steady-state, tau_e: %.4f rad\n', ss_tau);
+        fprintf('Steady-state, tau_e: %.4f Nm\n', ss_tau);
         fprintf('Peak deviation, |omega_r| : %.4f rad/s\n', max(abs(y_w)));
         fprintf('Peak tower deflection, |z|: %.4f m\n', max(abs(y_z)));
         fprintf('Peak pitch, |beta|: %.4f rad\n', max(abs(u_beta)));
-        fprintf('Peak torque, |tau_e|: %.4f rad\n', max(abs(u_tau)));
+        fprintf('Peak torque, |tau_e|: %.4f Nm\n', max(abs(u_tau)));
 
     case 'wn'
         dt      = 0.05;
