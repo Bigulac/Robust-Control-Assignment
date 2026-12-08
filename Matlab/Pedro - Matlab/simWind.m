@@ -92,5 +92,4 @@ switch type
     otherwise
         error('Specify ''step'' or ''wn'' as input type.' )
 end 
-
 end

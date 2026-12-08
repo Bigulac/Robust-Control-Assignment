@@ -147,11 +147,15 @@ S = feedback(1, L);
 T = feedback(L, 1);
 KS = feedback(K_siso, G_siso);
 
-% Check the closed-loop poles.
+% Check the closed-loop poles and zeros.
 cl_poles = pole(T);
+cl_zeros = zero(T);
 
 disp('Closed-loop poles:');
 disp(cl_poles);
+
+disp('Closed-loop zeros:');
+disp(cl_zeros);
 
 %% Wind Disturbance Simulation
 % Simulate the response to a step wind disturbance.
