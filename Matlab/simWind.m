@@ -49,6 +49,7 @@ switch type
         y_w  = y(:,1,1);  
         y_z = y(:,2,1);
         u_beta = y(:,3,1);
+        u_tau = y(:,4,1);
         k    = find(abs(y_w) > band, 1, 'last');
         if isempty(k)
             ts = 0;
@@ -62,6 +63,7 @@ switch type
         ss_w = ss_values(1,1,:);
         ss_z = ss_values(2,1,:);
         ss_beta = ss_values(3,1,:);
+        ss_tau = ss_values(4,1,:);
         overshoot_w = abs((max(abs(y_w)) - ss_w))*100/ss_w;
         overshoot_z = abs((max(abs(y_z)) - ss_z))*100/ss_z;
         overshoot_beta = abs((max(abs(u_beta)) - ss_beta))*100/ss_beta;
@@ -72,9 +74,11 @@ switch type
         fprintf('Steady-state, omega_r: %.4f rad/s\n', ss_w);
         fprintf('Steady-state, z: %.4f m\n', ss_z);
         fprintf('Steady-state, beta: %.4f rad\n', ss_beta);
+        fprintf('Steady-state, tau_e: %.4f rad\n', ss_tau);
         fprintf('Peak deviation, |omega_r| : %.4f rad/s\n', max(abs(y_w)));
         fprintf('Peak tower deflection, |z|: %.4f m\n', max(abs(y_z)));
         fprintf('Peak pitch, |beta|: %.4f rad\n', max(abs(u_beta)));
+        fprintf('Peak torque, |tau_e|: %.4f rad\n', max(abs(u_tau)));
 
     case 'wn'
         dt      = 0.05;
